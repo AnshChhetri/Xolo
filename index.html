@@ -337,7 +337,53 @@ const PLAYER_POOL = [
   { id: 125, name: "Giovani Lo Celso", pos: "CAM", club: "Real Betis", nation: "Argentina", rating: 74 },
   { id: 110, name: "Warren Zaïre-Emery", pos: "CM", club: "Paris Saint-Germain", nation: "France", rating: 80 },
   { id: 48, name: "Leny Yoro", pos: "CB", club: "Manchester United", nation: "France", rating: 80 },
+  // Legends from the 2000–2015 era. Ratings are gameplay estimates on the existing scale.
+  { id: 156, name: "Gianluigi Buffon", pos: "GK", club: "Juventus", nation: "Italy", rating: 94 },
+  { id: 157, name: "Iker Casillas", pos: "GK", club: "Real Madrid", nation: "Spain", rating: 93 },
+  { id: 158, name: "Manuel Neuer", pos: "GK", club: "Bayern Munich", nation: "Germany", rating: 93 },
+  { id: 159, name: "Petr Čech", pos: "GK", club: "Chelsea", nation: "Czech Republic", rating: 92 },
+  { id: 160, name: "Paolo Maldini", pos: "CB", club: "AC Milan", nation: "Italy", rating: 95 },
+  { id: 161, name: "John Terry", pos: "CB", club: "Chelsea", nation: "England", rating: 91 },
+  { id: 162, name: "Rio Ferdinand", pos: "CB", club: "Manchester United", nation: "England", rating: 91 },
+  { id: 163, name: "Carles Puyol", pos: "CB", club: "Barcelona", nation: "Spain", rating: 92 },
+  { id: 164, name: "Sergio Ramos", pos: "CB", club: "Real Madrid", nation: "Spain", rating: 93 },
+  { id: 165, name: "Alessandro Nesta", pos: "CB", club: "AC Milan", nation: "Italy", rating: 92 },
+  { id: 166, name: "Nemanja Vidić", pos: "CB", club: "Manchester United", nation: "Serbia", rating: 91 },
+  { id: 167, name: "Philipp Lahm", pos: "RB", club: "Bayern Munich", nation: "Germany", rating: 92 },
+  { id: 168, name: "Dani Alves", pos: "RB", club: "Barcelona", nation: "Brazil", rating: 92 },
+  { id: 169, name: "Ashley Cole", pos: "LB", club: "Chelsea", nation: "England", rating: 91 },
+  { id: 170, name: "Marcelo", pos: "LB", club: "Real Madrid", nation: "Brazil", rating: 91 },
+  { id: 171, name: "Cafu", pos: "RB", club: "AC Milan", nation: "Brazil", rating: 91 },
+  { id: 172, name: "Xavi", pos: "CM", club: "Barcelona", nation: "Spain", rating: 94 },
+  { id: 173, name: "Andrés Iniesta", pos: "CM", club: "Barcelona", nation: "Spain", rating: 94 },
+  { id: 174, name: "Zinedine Zidane", pos: "CAM", club: "Real Madrid", nation: "France", rating: 96 },
+  { id: 175, name: "Ronaldinho", pos: "CAM", club: "Barcelona", nation: "Brazil", rating: 94 },
+  { id: 176, name: "Kaká", pos: "CAM", club: "AC Milan", nation: "Brazil", rating: 93 },
+  { id: 177, name: "Steven Gerrard", pos: "CM", club: "Liverpool", nation: "England", rating: 93 },
+  { id: 178, name: "Frank Lampard", pos: "CM", club: "Chelsea", nation: "England", rating: 92 },
+  { id: 179, name: "Andrea Pirlo", pos: "CDM", club: "AC Milan", nation: "Italy", rating: 93 },
+  { id: 180, name: "Xabi Alonso", pos: "CDM", club: "Real Madrid", nation: "Spain", rating: 91 },
+  { id: 181, name: "Sergio Busquets", pos: "CDM", club: "Barcelona", nation: "Spain", rating: 91 },
+  { id: 182, name: "Yaya Touré", pos: "CM", club: "Manchester City", nation: "Ivory Coast", rating: 91 },
+  { id: 183, name: "Luka Modrić", pos: "CM", club: "Real Madrid", nation: "Croatia", rating: 92 },
+  { id: 184, name: "Lionel Messi", pos: "RW", club: "Barcelona", nation: "Argentina", rating: 96 },
+  { id: 185, name: "Cristiano Ronaldo", pos: "LW", club: "Real Madrid", nation: "Portugal", rating: 96 },
+  { id: 186, name: "Neymar", pos: "LW", club: "Barcelona", nation: "Brazil", rating: 92 },
+  { id: 187, name: "Ronaldo Nazário", pos: "ST", club: "Real Madrid", nation: "Brazil", rating: 95 },
+  { id: 188, name: "Thierry Henry", pos: "ST", club: "Arsenal", nation: "France", rating: 94 },
+  { id: 189, name: "Samuel Eto'o", pos: "ST", club: "Barcelona", nation: "Cameroon", rating: 93 },
+  { id: 190, name: "Didier Drogba", pos: "ST", club: "Chelsea", nation: "Ivory Coast", rating: 92 },
+  { id: 191, name: "Wayne Rooney", pos: "ST", club: "Manchester United", nation: "England", rating: 92 },
+  { id: 192, name: "Zlatan Ibrahimović", pos: "ST", club: "Paris Saint-Germain", nation: "Sweden", rating: 92 },
+  { id: 193, name: "David Villa", pos: "ST", club: "Barcelona", nation: "Spain", rating: 91 },
+  { id: 194, name: "Luis Suárez", pos: "ST", club: "Barcelona", nation: "Uruguay", rating: 92 },
+  { id: 195, name: "Arjen Robben", pos: "RW", club: "Bayern Munich", nation: "Netherlands", rating: 92 },
+  { id: 196, name: "Franck Ribéry", pos: "LW", club: "Bayern Munich", nation: "France", rating: 92 },
+  { id: 197, name: "Radamel Falcao", pos: "ST", club: "Atlético Madrid", nation: "Colombia", rating: 91 },
 ];
+
+const PLAYER_POSITIONS = ["GK", "CB", "LB", "RB", "CDM", "CM", "CAM", "LW", "RW", "ST"];
+const POSITION_LOCK_AUCTION_LIMIT = 3;
 
 const MANAGER_COLORS = ["#18C964", "#4D8DFF", "#F2B84B", "#EF5350", "#AB47BC", "#26A69A", "#EC407A", "#7E57C2"];
 const MAX_MANAGERS = 10;
@@ -1174,6 +1220,7 @@ function App() {
   const [inGame, setInGame] = useState(false);
   const [viewAs, setViewAs] = useState(null);
   const [pool, setPool] = useState(PLAYER_POOL);
+  const [positionLock, setPositionLock] = useState(null);
   const [defaultBasePrice, setDefaultBasePriceState] = useState(INITIAL_DEFAULT_BASE);
   const [current, setCurrent] = useState(null);
   const [playerSpin, setPlayerSpin] = useState(null);
@@ -1244,7 +1291,7 @@ function App() {
 
   function buildSharedState() {
     return JSON.parse(JSON.stringify({
-      version: 1, managers, budgets, squads, pool, current, playerSpin, skipVotes, auctionTimerVotes,
+      version: 1, managers, budgets, squads, pool, positionLock, current, playerSpin, skipVotes, auctionTimerVotes,
       auctionDuration, auctionDeadlineAt, bidHistory, log, phase, fixtures,
       lastSimulatedKeys, leagueTeams, liveMatch, botPaused, defaultBasePrice
     }));
@@ -1266,6 +1313,9 @@ function App() {
       setBudgets(nextBudgets);
       setSquads(nextSquads);
       setPool(Array.isArray(state.pool) ? state.pool : Object.values(state.pool || {}));
+      setPositionLock(state.positionLock && PLAYER_POSITIONS.includes(state.positionLock.position)
+        ? { ...state.positionLock, remaining: Math.max(1, Number(state.positionLock.remaining) || POSITION_LOCK_AUCTION_LIMIT) }
+        : null);
       setCurrent(state.current || null);
       setPlayerSpin(state.playerSpin && typeof state.playerSpin === "object" ? state.playerSpin : null);
       setSkipVotes(Array.isArray(state.skipVotes) ? state.skipVotes : Object.values(state.skipVotes || {}));
@@ -1403,7 +1453,7 @@ function App() {
     setRoomId(null); setRoomCode(""); setRoomHostUid(null); setRoomMembers({});
     setRoomMessage("");
     setViewAs(null); setInGame(false);
-    setManagers([]); setBudgets({}); setSquads({}); setPool(PLAYER_POOL); setCurrent(null);
+    setManagers([]); setBudgets({}); setSquads({}); setPool(PLAYER_POOL); setPositionLock(null); setCurrent(null);
     setSkipVotes([]); setAuctionTimerVotes({}); setAuctionDuration(null); setAuctionDeadlineAt(null);
     setBidHistory([]); setLog(["Room created. XOLO Auctioneer Bot is waiting for managers."]);
     setPhase("auction"); setFixtures([]); setLastSimulatedKeys([]); setLeagueTeams([]); setLiveMatch(null);
@@ -1520,6 +1570,42 @@ function App() {
     setManagers(list => list.map(item => item.id === managerId ? { ...item, formation: formation.name } : item));
   }
 
+  function updateManagerClub(managerId, clubName) {
+    const manager = managers.find(item => item.id === managerId && !item.bot);
+    if (!manager || phase !== "auction" || !PREMIER_LEAGUE_CLUBS_2026_27.includes(clubName)) return;
+    if (managers.some(item => item.id !== managerId && item.club === clubName)) {
+      addLog(`${clubName} is already taken by another manager.`);
+      return;
+    }
+    setManagers(list => list.map(item => item.id === managerId ? { ...item, club: clubName } : item));
+    addLog(`${manager.name} selected ${clubName}.`);
+  }
+
+  function updatePositionLock(managerId, position) {
+    const manager = managers.find(item => item.id === managerId && !item.bot);
+    if (!manager || phase !== "auction") return;
+    if (positionLock && positionLock.managerId !== managerId) {
+      const lockOwner = managers.find(item => item.id === positionLock.managerId);
+      addLog(`The pool is currently locked by ${lockOwner?.name || "another manager"}.`);
+      return;
+    }
+    if (position == null || position === "") {
+      if (!positionLock || positionLock.managerId !== managerId) return;
+      setPositionLock(null);
+      if (playerSpin) setPlayerSpin(null);
+      addLog(`${manager.name} released the position lock. The pool is mixed again.`);
+      return;
+    }
+    if (!PLAYER_POSITIONS.includes(position)) return;
+    if (!pool.some(player => player.pos === position)) {
+      addLog(`No ${position} players remain in the auction pool.`);
+      return;
+    }
+    setPositionLock({ position, managerId, remaining: POSITION_LOCK_AUCTION_LIMIT });
+    if (playerSpin) setPlayerSpin(null);
+    addLog(`${manager.name} locked the next ${POSITION_LOCK_AUCTION_LIMIT} auction lots to ${position}.`);
+  }
+
   function updateManagerLineupSlot(managerId, slotIndex, selectedPlayerId) {
     const manager = managers.find(item => item.id === managerId && !item.bot);
     const squad = Array.isArray(squads[managerId]) ? squads[managerId] : [];
@@ -1543,6 +1629,18 @@ function App() {
     if (!viewAs) return;
     if (roomId && !isRoomHost) { sendRoomCommand("formation", { formation: formationName }); return; }
     updateManagerFormation(viewAs, formationName);
+  }
+
+  function requestManagerClub(clubName) {
+    if (!viewAs) return;
+    if (roomId && !isRoomHost) { sendRoomCommand("club", { club: clubName }); return; }
+    updateManagerClub(viewAs, clubName);
+  }
+
+  function requestPositionLock(position) {
+    if (!viewAs) return;
+    if (roomId && !isRoomHost) { sendRoomCommand("positionLock", { position }); return; }
+    updatePositionLock(viewAs, position);
   }
 
   function requestLineupSlot(slotIndex, playerId) {
@@ -1622,6 +1720,10 @@ function App() {
     if (viewAs === id) setViewAs(managers.find(mm => mm.id !== id)?.id ?? null);
     setSkipVotes([]);
     setAuctionTimerVotes({});
+    if (positionLock?.managerId === id) {
+      setPositionLock(null);
+      if (playerSpin) setPlayerSpin(null);
+    }
     addLog(`${m.name} left the auction.`);
   }
 
@@ -1636,10 +1738,19 @@ function App() {
   function startNextBotAuction() {
     if (phase !== "auction" || managers.length === 0 || pool.length === 0 || current || playerSpin) return;
 
-    const selectedIndex = Math.floor(Math.random() * pool.length);
-    const player = pool[selectedIndex];
-    const startIndex = Math.floor(Math.random() * pool.length);
-    const targetOffset = (selectedIndex - startIndex + pool.length) % pool.length;
+    let eligiblePool = positionLock ? pool.filter(candidate => candidate.pos === positionLock.position) : pool;
+    if (positionLock && eligiblePool.length === 0) {
+      addLog(`No ${positionLock.position} players remain. The position lock has ended.`);
+      setPositionLock(null);
+      eligiblePool = pool;
+    }
+    const lockedPosition = positionLock && eligiblePool.some(candidate => candidate.pos === positionLock.position)
+      ? positionLock.position
+      : null;
+    const selectedIndex = Math.floor(Math.random() * eligiblePool.length);
+    const player = eligiblePool[selectedIndex];
+    const startIndex = Math.floor(Math.random() * eligiblePool.length);
+    const targetOffset = (selectedIndex - startIndex + eligiblePool.length) % eligiblePool.length;
     setSkipVotes([]);
     setAuctionTimerVotes({});
     setAuctionDuration(null);
@@ -1651,7 +1762,8 @@ function App() {
       startedAt,
       duration: AUCTION_PLAYER_SPIN_MS,
       startIndex,
-      stepsTotal: pool.length * 3 + targetOffset,
+      stepsTotal: eligiblePool.length * 3 + targetOffset,
+      lockPosition: lockedPosition,
       base: defaultBasePrice,
     });
     setBidHistory([]);
@@ -1662,7 +1774,7 @@ function App() {
     if (roomId && !isRoomHost) return;
     if (!inGame || phase !== "auction" || botPaused || managers.length === 0 || current || playerSpin || pool.length === 0) return;
     startNextBotAuction();
-  }, [inGame, roomId, isRoomHost, phase, botPaused, managers.length, current, playerSpin, pool.length]);
+  }, [inGame, roomId, isRoomHost, phase, botPaused, managers.length, current, playerSpin, pool.length, positionLock]);
 
   useEffect(() => {
     if ((roomId && !isRoomHost) || !playerSpin || !inGame || phase !== "auction" || botPaused || current) return;
@@ -1673,7 +1785,7 @@ function App() {
       setPlayerSpin(null);
       if (!player) return;
       const openingPrice = Number(playerSpin.base) > 0 ? Number(playerSpin.base) : defaultBasePrice;
-      setCurrent({ player, base: openingPrice, bid: openingPrice, bidder: null, status: "live" });
+      setCurrent({ player, base: openingPrice, bid: openingPrice, bidder: null, status: "live", lockPosition: playerSpin.lockPosition || null });
       setBidHistory([]);
       addLog(`XOLO Auctioneer Bot opens ${player.name} at ${crFmt(openingPrice)}.`);
     }, remaining);
@@ -1714,7 +1826,7 @@ function App() {
         auctionBotTimeoutRef.current = null;
       }
     };
-  }, [inGame, roomId, isRoomHost, phase, botPaused, current?.player?.id, current?.bid, current?.status, auctionDuration]);
+  }, [inGame, roomId, isRoomHost, phase, botPaused, current?.player?.id, current?.bid, current?.status, auctionDuration, positionLock]);
 
   useEffect(() => {
     if (!roomId || isRoomHost || !current || current.status !== "live" || auctionDuration === null || !auctionDeadlineAt) return;
@@ -1759,6 +1871,18 @@ function App() {
     return managerDisplayName(managers.find(m => m.id === id)) ?? id;
   }
 
+  function advancePositionLock(auctionPosition, playerId) {
+    if (!positionLock || !auctionPosition || positionLock.position !== auctionPosition) return;
+    const remaining = positionLock.remaining - 1;
+    const morePlayers = pool.some(player => player.id !== playerId && player.pos === positionLock.position);
+    if (remaining <= 0 || !morePlayers) {
+      setPositionLock(null);
+      addLog(`The ${positionLock.position} position lock ended. The pool returns to mixed positions.`);
+      return;
+    }
+    setPositionLock({ ...positionLock, remaining });
+  }
+
   function finishAuction() {
     if (!current || current.status !== "live") return;
     if (auctionBotTimeoutRef.current) {
@@ -1779,6 +1903,7 @@ function App() {
       setPool(p => p.filter(pl => pl.id !== current.player.id));
       addLog(`${current.player.name} went UNSOLD — no bids.`);
     }
+    advancePositionLock(current.lockPosition, current.player.id);
 
     if (auctionTransitionTimeoutRef.current) clearTimeout(auctionTransitionTimeoutRef.current);
     auctionTransitionTimeoutRef.current = setTimeout(() => {
@@ -1798,6 +1923,7 @@ function App() {
       auctionTransitionTimeoutRef.current = null;
     }
     setPool(p => p.filter(player => player.id !== current.player.id));
+    advancePositionLock(current.lockPosition, current.player.id);
     setSkipVotes([]);
     addLog(`${current.player.name} skipped by unanimous manager vote.`);
     setCurrent(null);
@@ -1854,6 +1980,7 @@ function App() {
     }
 
     setPlayerSpin(null);
+    setPositionLock(null);
     setBotPaused(true);
     let simManagers = managers;
     let simBudgets = budgets;
@@ -1904,6 +2031,7 @@ function App() {
 
   function startLeague() {
     setPlayerSpin(null);
+    setPositionLock(null);
     const teams = buildLeagueTeams(managers, squads);
     setLeagueTeams(teams);
     setFixtures(generateFixtures(teams.map(t => t.id)));
@@ -2048,6 +2176,8 @@ function App() {
             if (command.type !== "join" && command.type !== "removeManager" && !actions.isManager(command.uid)) return;
             if (command.type === "join" && typeof payload.name === "string") actions.addManager(payload.name, command.uid, payload.formation);
             else if (command.type === "formation") actions.updateManagerFormation(command.uid, payload.formation);
+            else if (command.type === "club") actions.updateManagerClub(command.uid, payload.club);
+            else if (command.type === "positionLock") actions.updatePositionLock(command.uid, payload.position);
             else if (command.type === "lineup") actions.updateManagerLineupSlot(command.uid, payload.slotIndex, payload.playerId);
             else if (command.type === "bid") actions.placeBid(command.uid, payload.amount);
             else if (command.type === "skipVote") actions.voteToSkip(command.uid);
@@ -2077,11 +2207,11 @@ function App() {
     const state = buildSharedState();
     firebaseServices.set(firebaseServices.ref(firebaseServices.db, `rooms/${roomId}/state`), state)
       .catch(error => setRoomMessage(error?.message || "Could not sync the game state."));
-  }, [roomId, isRoomHost, firebaseServices, managers, budgets, squads, pool, current, playerSpin, skipVotes, auctionTimerVotes, auctionDuration, auctionDeadlineAt, bidHistory, log, phase, fixtures, lastSimulatedKeys, leagueTeams, liveMatch, botPaused, defaultBasePrice]);
+  }, [roomId, isRoomHost, firebaseServices, managers, budgets, squads, pool, positionLock, current, playerSpin, skipVotes, auctionTimerVotes, auctionDuration, auctionDeadlineAt, bidHistory, log, phase, fixtures, lastSimulatedKeys, leagueTeams, liveMatch, botPaused, defaultBasePrice]);
 
   const humanManagers = managers.filter(manager => !manager.bot);
   roomActionsRef.current = {
-    addManager, placeBid, voteToSkip, voteAuctionTimer, removeManager, updateManagerFormation, updateManagerLineupSlot,
+    addManager, placeBid, voteToSkip, voteAuctionTimer, removeManager, updateManagerFormation, updateManagerClub, updatePositionLock, updateManagerLineupSlot,
     startLeague, simulateEntireAuction, simulateMatchday, simulateFullSeason,
     isManager: id => managers.some(manager => manager.id === id && !manager.bot)
   };
@@ -2110,11 +2240,11 @@ function App() {
         />
       ) : (
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-[280px_1fr_300px] gap-6 p-6 max-w-[1400px] w-full mx-auto">
-        <LeftPanel budgets={budgets} squads={squads} managers={managers} removeManager={requestRemoveManagerFromUI} canRemoveManagers={!roomId || isRoomHost} />
+        <LeftPanel budgets={budgets} squads={squads} managers={managers} activeManagerId={viewAs} phase={phase} onClubChange={requestManagerClub} removeManager={requestRemoveManagerFromUI} canRemoveManagers={!roomId || isRoomHost} />
         <CenterStage
           current={current}
           playerSpin={playerSpin}
-          pool={pool}
+          pool={positionLock ? pool.filter(player => player.pos === positionLock.position) : pool}
           bidHistory={bidHistory}
           budgets={budgets}
           viewAs={viewAs}
@@ -2137,6 +2267,8 @@ function App() {
           squads={squads}
           placeBid={requestPlaceBid}
           managers={managers}
+          positionLock={positionLock}
+          onPositionLock={requestPositionLock}
           phase={phase}
           startLeague={requestStartLeague}
           simulateEntireAuction={requestSimulateAuction}
@@ -2295,7 +2427,7 @@ function TopBar({ viewAs, setViewAs, poolCount, managers, addManager, phase, the
 }
 
 // ---------- Left panel: budgets + squads ----------
-function LeftPanel({ budgets, squads, managers, removeManager, canRemoveManagers = true }) {
+function LeftPanel({ budgets, squads, managers, activeManagerId, phase, onClubChange, removeManager, canRemoveManagers = true }) {
   return (
     <div className="card-soft p-5 space-y-4">
       <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Managers</h2>
@@ -2314,6 +2446,24 @@ function LeftPanel({ budgets, squads, managers, removeManager, canRemoveManagers
           <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
             Squad {squads[m.id].length} / {SQUAD_SIZE}
           </div>
+          {!m.bot && m.id === activeManagerId && phase === "auction" && (
+            <label className="block text-[11px] font-semibold" style={{ color: "var(--text-secondary)" }}>
+              Choose your club
+              <select
+                aria-label="Choose your club"
+                value={m.club || ""}
+                onChange={event => onClubChange(event.target.value)}
+                className="mt-1 w-full rounded-lg px-3 py-2 text-xs"
+                style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)" }}
+              >
+                {PREMIER_LEAGUE_CLUBS_2026_27.map(club => {
+                  const taken = managers.some(manager => manager.id !== m.id && manager.club === club);
+                  return <option key={club} value={club} disabled={taken}>{club}{taken ? " (taken)" : ""}</option>;
+                })}
+              </select>
+              <span className="mt-1 block font-normal" style={{ color: "var(--text-muted)" }}>Each club can be selected by one manager.</span>
+            </label>
+          )}
           <div className="flex flex-wrap gap-1.5">
             {squads[m.id].map(p => (
               <span
@@ -2385,7 +2535,9 @@ function AuctionPlayerWheel({ pool, spin }) {
       <div className="display min-h-[3rem] text-4xl font-bold" style={{ color: "var(--text)" }} aria-live="off">
         {displayedPlayer?.name || "Selecting player…"}
       </div>
-      <div className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>Choosing from {pool.length} available players</div>
+      <div className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>
+        Choosing from {pool.length} available players{spin.lockPosition ? ` · ${spin.lockPosition} locked` : ""}
+      </div>
     </div>
   );
 }
@@ -2643,8 +2795,11 @@ function FormationLineupEditor({ manager, squad, onFormationChange, onLineupSlot
 }
 
 function RightPanel(props) {
-  const { viewAs, log, budgets, squads, managers, phase, startLeague, simulateEntireAuction, onFormationChange, onLineupSlotChange } = props;
+  const { viewAs, log, budgets, squads, managers, pool, positionLock, onPositionLock, phase, startLeague, simulateEntireAuction, onFormationChange, onLineupSlotChange } = props;
   const currentManager = managers.find(m => m.id === viewAs);
+  const [selectedPosition, setSelectedPosition] = useState("ST");
+  const lockOwner = managers.find(manager => manager.id === positionLock?.managerId);
+  const ownsPositionLock = !!positionLock && positionLock.managerId === viewAs;
 
   return (
     <div className="card-soft p-5 flex flex-col gap-5">
@@ -2669,6 +2824,56 @@ function RightPanel(props) {
         </div>
       ) : (
         <p className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>Enter your name above to join as a manager. The bot will start the auction automatically.</p>
+      )}
+
+      {phase === "auction" && currentManager && !currentManager.bot && (
+        <div className="pt-3 border-t flex flex-col gap-2.5" style={{ borderColor: "var(--border)" }}>
+          <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Position lock</h2>
+          {positionLock ? (
+            <p className="text-xs font-medium leading-relaxed" style={{ color: "var(--text-secondary)" }} role="status">
+              {lockOwner?.name || "A manager"} has locked the pool to {positionLock.position} for {positionLock.remaining} more lot{positionLock.remaining === 1 ? "" : "s"}.
+            </p>
+          ) : (
+            <p className="text-xs font-medium leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+              The current lot stays unchanged. Lock the next {POSITION_LOCK_AUCTION_LIMIT} lots to one position; normal bidding continues, then the pool unlocks automatically.
+            </p>
+          )}
+          <label className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
+            Choose position
+            <select
+              aria-label="Choose position for auction lock"
+              value={selectedPosition}
+              onChange={event => setSelectedPosition(event.target.value)}
+              disabled={!!positionLock && !ownsPositionLock}
+              className="mt-1 w-full rounded-lg px-3 py-2 text-sm disabled:opacity-50"
+              style={{ background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)" }}
+            >
+              {PLAYER_POSITIONS.map(position => {
+                const remaining = pool.filter(player => player.pos === position).length;
+                return <option key={position} value={position} disabled={remaining === 0}>{position} · {remaining} available</option>;
+              })}
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={() => onPositionLock(selectedPosition)}
+            disabled={!pool.some(player => player.pos === selectedPosition) || (!!positionLock && !ownsPositionLock)}
+            className="btn-pill px-4 py-2.5 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+            style={{ background: "var(--primary)", color: "#0B0D0F" }}
+          >
+            {ownsPositionLock ? `Change lock to ${selectedPosition}` : `Lock to ${selectedPosition}`}
+          </button>
+          {ownsPositionLock && (
+            <button
+              type="button"
+              onClick={() => onPositionLock(null)}
+              className="btn-pill px-4 py-2 text-xs font-semibold"
+              style={{ background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)" }}
+            >
+              Unlock pool now
+            </button>
+          )}
+        </div>
       )}
 
       {currentManager && (
