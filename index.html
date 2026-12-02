@@ -438,6 +438,19 @@ const PREMIER_LEAGUE_CLUBS_2026_27 = [
   "Manchester United", "Newcastle United", "Nottingham Forest", "Sunderland",
   "Tottenham Hotspur",
 ];
+// UEFA's 2026/27 league-phase field; clubs absent from PLAYER_POOL use the existing reserve fallback.
+const CHAMPIONS_LEAGUE_CLUBS_2026_27 = [
+  "AEK Athens", "Arsenal", "Aston Villa", "Atlético de Madrid", "Barcelona", "Bayern München",
+  "Bodø/Glimt", "Borussia Dortmund", "Club Brugge", "Como", "Fenerbahçe", "Feyenoord",
+  "Galatasaray", "Inter", "LASK", "Leipzig", "Lens", "Lille", "Liverpool", "Man City",
+  "Man United", "Napoli", "Paris", "Porto", "PSV", "Real Betis", "Real Madrid", "Roma",
+  "Sabah", "Shakhtar", "Slavia Praha", "Slovan Bratislava", "Sporting CP", "Stuttgart", "Viking", "Villarreal",
+];
+const COMPETITIONS = {
+  premierLeague: { name: "Premier League", clubs: PREMIER_LEAGUE_CLUBS_2026_27 },
+  championsLeague: { name: "Champions League", clubs: CHAMPIONS_LEAGUE_CLUBS_2026_27 },
+};
+const UCL_PLAYER_CLUB_ALIASES = { "Atlético de Madrid": "Atlético Madrid", "Bayern München": "Bayern Munich", "Leipzig": "RB Leipzig", "Man City": "Manchester City", "Man United": "Manchester United", "Paris": "Paris Saint-Germain" };
 
 function shuffleList(list) {
   const a = [...list];
@@ -450,13 +463,9 @@ function shuffleList(list) {
   return a;
 }
 
-const SESSION_CLUB_ORDER = shuffleList(PREMIER_LEAGUE_CLUBS_2026_27);
-
-function pickNextClub(currentManagers) {
+function pickNextClub(currentManagers, clubs = PREMIER_LEAGUE_CLUBS_2026_27) {
   const taken = new Set((currentManagers || []).map(m => m.club).filter(Boolean));
-  return SESSION_CLUB_ORDER.find(c => !taken.has(c))
-    || PREMIER_LEAGUE_CLUBS_2026_27.find(c => !taken.has(c))
-    || "Arsenal";
+  return clubs.find(c => !taken.has(c)) || clubs[0] || "Arsenal";
 }
 
 function clubName(manager) {
@@ -684,12 +693,12 @@ function makeManagerId() {
 
 const SIMULATE_TARGET_MANAGERS = 8;
 
-function addBotManagers(existingManagers, targetCount) {
+function addBotManagers(existingManagers, targetCount, clubs = PREMIER_LEAGUE_CLUBS_2026_27) {
   const bots = [];
   let running = [...existingManagers];
   const cap = Math.min(targetCount, MAX_MANAGERS);
   while (running.length < cap) {
-    const club = pickNextClub(running);
+    const club = pickNextClub(running, clubs);
     const bot = {
       id: makeManagerId(),
       name: club,
@@ -703,13 +712,13 @@ function addBotManagers(existingManagers, targetCount) {
   return bots;
 }
 
-function buildLeagueTeams(managers, squads) {
+function buildLeagueTeams(managers, squads, clubs = PREMIER_LEAGUE_CLUBS_2026_27) {
   const claimedByClub = {};
   managers.forEach(m => {
     if (m.club) claimedByClub[m.club] = m;
   });
 
-  return PREMIER_LEAGUE_CLUBS_2026_27.map(club => {
+  return clubs.map(club => {
     const manager = claimedByClub[club];
     if (manager) {
       const managerSquad = squads[manager.id] || [];
@@ -735,8 +744,9 @@ function buildLeagueTeams(managers, squads) {
       };
     }
 
+    const playerClub = UCL_PLAYER_CLUB_ALIASES[club] || club;
     const realPlayers = PLAYER_POOL
-      .filter(p => p.club === club)
+      .filter(p => p.club === playerClub)
       .sort((a, b) => b.rating - a.rating);
     const squad = realPlayers.slice(0, SQUAD_SIZE).map(p => ({ ...p }));
     if (squad.length < SQUAD_SIZE) {
@@ -1096,7 +1106,7 @@ function playMatchday(matchdays, index, teamsById) {
 }
 
 // ---------- Landing / Welcome Page Component ----------
-function WelcomePage({ onPlay, theme, onToggleTheme }) {
+function WelcomePage({ onPlay, theme, onToggleTheme, competition, onCompetitionChange }) {
   const [showHowToPlay, setShowHowToPlay] = useState(false);
 
   return (
@@ -1117,11 +1127,23 @@ function WelcomePage({ onPlay, theme, onToggleTheme }) {
             Build. Bid. Dominate.
           </p>
           <p className="text-sm md:text-base max-w-md mx-auto" style={{ color: "var(--text-secondary)" }}>
-            The ultimate football auction experience. Draft elite players, manage your budget, and conquer the Premier League.
+            The ultimate football auction experience. Draft elite players, manage your budget, and compete for the trophy.
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+        <div className="space-y-3 pt-4">
+          <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>Choose your competition</p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3" role="group" aria-label="Choose competition mode">
+            {Object.entries(COMPETITIONS).map(([key, item]) => (
+              <button key={key} type="button" onClick={() => onCompetitionChange(key)} aria-pressed={competition === key}
+                className="btn-pill w-full sm:w-auto px-6 py-3 text-sm font-bold"
+                style={{ background: competition === key ? "var(--primary)" : "var(--surface)", border: `1px solid ${competition === key ? "var(--primary)" : "var(--border)"}`, color: competition === key ? "#0B0D0F" : "var(--text)" }}>
+                {item.name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <button
             onClick={onPlay}
             className="btn-pill w-full sm:w-auto px-10 py-4 text-base font-bold shadow-lg"
@@ -1173,7 +1195,7 @@ function WelcomePage({ onPlay, theme, onToggleTheme }) {
               </li>
               <li className="flex gap-2">
                 <span className="jersey-badge text-xs" style={{ width: "1.5rem", height: "1.5rem" }}>3</span>
-                <span><strong style={{ color: "var(--text)" }}>Premier League:</strong> Once your squad is ready, launch the 20-club league and simulate matches to claim the trophy!</span>
+                <span><strong style={{ color: "var(--text)" }}>Competition:</strong> Choose Premier League or Champions League before entering. The existing league simulation runs with the selected competition's clubs.</span>
               </li>
             </ul>
           </div>
@@ -1218,6 +1240,8 @@ function App() {
   const roomActionsRef = useRef({});
 
   const [inGame, setInGame] = useState(false);
+  const [competition, setCompetition] = useState("premierLeague");
+  const competitionConfig = COMPETITIONS[competition] || COMPETITIONS.premierLeague;
   const [viewAs, setViewAs] = useState(null);
   const [pool, setPool] = useState(PLAYER_POOL);
   const [positionLock, setPositionLock] = useState(null);
@@ -1291,7 +1315,7 @@ function App() {
 
   function buildSharedState() {
     return JSON.parse(JSON.stringify({
-      version: 1, managers, budgets, squads, pool, positionLock, current, playerSpin, skipVotes, auctionTimerVotes,
+      version: 1, competition, managers, budgets, squads, pool, positionLock, current, playerSpin, skipVotes, auctionTimerVotes,
       auctionDuration, auctionDeadlineAt, bidHistory, log, phase, fixtures,
       lastSimulatedKeys, leagueTeams, liveMatch, botPaused, defaultBasePrice
     }));
@@ -1310,6 +1334,7 @@ function App() {
     });
 
     ReactDOM.unstable_batchedUpdates(() => {
+      setCompetition(COMPETITIONS[state.competition] ? state.competition : "premierLeague");
       setBudgets(nextBudgets);
       setSquads(nextSquads);
       setPool(Array.isArray(state.pool) ? state.pool : Object.values(state.pool || {}));
@@ -1524,7 +1549,7 @@ function App() {
     if (requestedId && managers.some(m => m.id === requestedId)) return requestedId;
     const id = requestedId || makeManagerId();
     const color = MANAGER_COLORS[managers.length % MANAGER_COLORS.length];
-    const club = pickNextClub(managers);
+    const club = pickNextClub(managers, competitionConfig.clubs);
     const formation = getFormation(formationName).name;
     setManagers(list => [...list, { id, name, color, club, formation }]);
     setBudgets(b => ({ ...b, [id]: START_BUDGET }));
@@ -1572,7 +1597,7 @@ function App() {
 
   function updateManagerClub(managerId, clubName) {
     const manager = managers.find(item => item.id === managerId && !item.bot);
-    if (!manager || phase !== "auction" || !PREMIER_LEAGUE_CLUBS_2026_27.includes(clubName)) return;
+    if (!manager || phase !== "auction" || !competitionConfig.clubs.includes(clubName)) return;
     if (managers.some(item => item.id !== managerId && item.club === clubName)) {
       addLog(`${clubName} is already taken by another manager.`);
       return;
@@ -1987,7 +2012,7 @@ function App() {
     let simSquads = squads;
 
     if (managers.length < SIMULATE_TARGET_MANAGERS) {
-      const bots = addBotManagers(managers, SIMULATE_TARGET_MANAGERS);
+      const bots = addBotManagers(managers, SIMULATE_TARGET_MANAGERS, competitionConfig.clubs);
       if (bots.length > 0) {
         simManagers = [...managers, ...bots];
         simBudgets = { ...budgets };
@@ -2032,15 +2057,15 @@ function App() {
   function startLeague() {
     setPlayerSpin(null);
     setPositionLock(null);
-    const teams = buildLeagueTeams(managers, squads);
+    const teams = buildLeagueTeams(managers, squads, competitionConfig.clubs);
     setLeagueTeams(teams);
     setFixtures(generateFixtures(teams.map(t => t.id)));
     setLastSimulatedKeys([]);
     setPhase("league");
     const cpuCount = teams.filter(t => !t.managerId).length;
     addLog(cpuCount > 0
-      ? `Premier League started — all 20 clubs are in, with ${cpuCount} CPU team${cpuCount === 1 ? "" : "s"} filling the clubs nobody drafted.`
-      : "Premier League started — all 20 clubs are in.");
+      ? `${competitionConfig.name} started — all ${teams.length} clubs are in, with ${cpuCount} CPU team${cpuCount === 1 ? "" : "s"} filling the clubs nobody drafted.`
+      : `${competitionConfig.name} started — all ${teams.length} clubs are in.`);
   }
 
   function animateMatch(f, teamsById) {
@@ -2207,7 +2232,7 @@ function App() {
     const state = buildSharedState();
     firebaseServices.set(firebaseServices.ref(firebaseServices.db, `rooms/${roomId}/state`), state)
       .catch(error => setRoomMessage(error?.message || "Could not sync the game state."));
-  }, [roomId, isRoomHost, firebaseServices, managers, budgets, squads, pool, positionLock, current, playerSpin, skipVotes, auctionTimerVotes, auctionDuration, auctionDeadlineAt, bidHistory, log, phase, fixtures, lastSimulatedKeys, leagueTeams, liveMatch, botPaused, defaultBasePrice]);
+  }, [roomId, isRoomHost, firebaseServices, competition, managers, budgets, squads, pool, positionLock, current, playerSpin, skipVotes, auctionTimerVotes, auctionDuration, auctionDeadlineAt, bidHistory, log, phase, fixtures, lastSimulatedKeys, leagueTeams, liveMatch, botPaused, defaultBasePrice]);
 
   const humanManagers = managers.filter(manager => !manager.bot);
   roomActionsRef.current = {
@@ -2222,7 +2247,7 @@ function App() {
   }
 
   if (!inGame) {
-    return <WelcomePage onPlay={() => setInGame(true)} theme={theme} onToggleTheme={() => setTheme(current => current === "dark" ? "light" : "dark")} />;
+    return <WelcomePage onPlay={() => setInGame(true)} theme={theme} onToggleTheme={() => setTheme(current => current === "dark" ? "light" : "dark")} competition={competition} onCompetitionChange={setCompetition} />;
   }
 
   return (
@@ -2237,10 +2262,11 @@ function App() {
           viewAs={viewAs}
           lastSimulatedKeys={lastSimulatedKeys}
           liveMatch={liveMatch}
+          competitionName={competitionConfig.name}
         />
       ) : (
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-[280px_1fr_300px] gap-6 p-6 max-w-[1400px] w-full mx-auto">
-        <LeftPanel budgets={budgets} squads={squads} managers={managers} activeManagerId={viewAs} phase={phase} onClubChange={requestManagerClub} removeManager={requestRemoveManagerFromUI} canRemoveManagers={!roomId || isRoomHost} />
+        <LeftPanel budgets={budgets} squads={squads} managers={managers} activeManagerId={viewAs} phase={phase} onClubChange={requestManagerClub} removeManager={requestRemoveManagerFromUI} canRemoveManagers={!roomId || isRoomHost} clubs={competitionConfig.clubs} />
         <CenterStage
           current={current}
           playerSpin={playerSpin}
@@ -2271,6 +2297,8 @@ function App() {
           onPositionLock={requestPositionLock}
           phase={phase}
           startLeague={requestStartLeague}
+          competitionName={competitionConfig.name}
+          clubCount={competitionConfig.clubs.length}
           simulateEntireAuction={requestSimulateAuction}
           onFormationChange={requestManagerFormation}
           onLineupSlotChange={requestLineupSlot}
@@ -2427,7 +2455,7 @@ function TopBar({ viewAs, setViewAs, poolCount, managers, addManager, phase, the
 }
 
 // ---------- Left panel: budgets + squads ----------
-function LeftPanel({ budgets, squads, managers, activeManagerId, phase, onClubChange, removeManager, canRemoveManagers = true }) {
+function LeftPanel({ budgets, squads, managers, activeManagerId, phase, onClubChange, removeManager, canRemoveManagers = true, clubs = PREMIER_LEAGUE_CLUBS_2026_27 }) {
   return (
     <div className="card-soft p-5 space-y-4">
       <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Managers</h2>
@@ -2456,7 +2484,7 @@ function LeftPanel({ budgets, squads, managers, activeManagerId, phase, onClubCh
                 className="mt-1 w-full rounded-lg px-3 py-2 text-xs"
                 style={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)" }}
               >
-                {PREMIER_LEAGUE_CLUBS_2026_27.map(club => {
+                {clubs.map(club => {
                   const taken = managers.some(manager => manager.id !== m.id && manager.club === club);
                   return <option key={club} value={club} disabled={taken}>{club}{taken ? " (taken)" : ""}</option>;
                 })}
@@ -2795,7 +2823,7 @@ function FormationLineupEditor({ manager, squad, onFormationChange, onLineupSlot
 }
 
 function RightPanel(props) {
-  const { viewAs, log, budgets, squads, managers, pool, positionLock, onPositionLock, phase, startLeague, simulateEntireAuction, onFormationChange, onLineupSlotChange } = props;
+  const { viewAs, log, budgets, squads, managers, pool, positionLock, onPositionLock, phase, startLeague, simulateEntireAuction, onFormationChange, onLineupSlotChange, competitionName = "Premier League", clubCount = 20 } = props;
   const currentManager = managers.find(m => m.id === viewAs);
   const [selectedPosition, setSelectedPosition] = useState("ST");
   const lockOwner = managers.find(manager => manager.id === positionLock?.managerId);
@@ -2906,18 +2934,18 @@ function RightPanel(props) {
 
       {phase === "auction" && (
         <div className="pt-3 border-t flex flex-col gap-2.5" style={{ borderColor: "var(--border)" }}>
-          <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Premier League</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>{competitionName}</h2>
           <p className="text-xs font-medium leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-            Always a full 20-club season — any club nobody drafted plays as a CPU team.
+            A full {clubCount}-club competition — any club nobody drafted plays as a CPU team.
           </p>
           <button
             onClick={startLeague}
             disabled={managers.length === 0}
-            aria-label="Start Premier League"
+            aria-label={`Start ${competitionName}`}
             className="btn-pill py-3 px-4 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
             style={{ background: "var(--primary)", color: "#0B0D0F", minHeight: "48px", boxShadow: "0 4px 16px rgba(24,201,100,.18)" }}
           >
-            Start Premier League
+            Start {competitionName}
           </button>
         </div>
       )}
@@ -2998,7 +3026,7 @@ function LiveMatchTicker({ liveMatch }) {
   );
 }
 
-function LeagueView({ teams, fixtures, simulateMatchday, simulateFullSeason, viewAs, lastSimulatedKeys, liveMatch }) {
+function LeagueView({ teams, fixtures, simulateMatchday, simulateFullSeason, viewAs, lastSimulatedKeys, liveMatch, competitionName = "Premier League" }) {
   const standings = computeStandings(teams, fixtures);
   const byId = Object.fromEntries(teams.map(t => [t.id, t]));
   const myTeam = teams.find(team => team.managerId === viewAs && !team.isCpu);
@@ -3062,7 +3090,7 @@ function LeagueView({ teams, fixtures, simulateMatchday, simulateFullSeason, vie
       <div className="flex flex-col gap-6">
       <div className="card-soft p-5 overflow-x-auto">
         <div className="flex items-baseline justify-between gap-2 mb-4">
-          <h2 className="display text-3xl font-bold leading-none" style={{ color: "var(--primary)" }}>Premier League</h2>
+          <h2 className="display text-3xl font-bold leading-none" style={{ color: "var(--primary)" }}>{competitionName}</h2>
           <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Table</span>
         </div>
         <table className="w-full text-sm font-medium" style={{ color: "var(--text)" }}>
