@@ -142,6 +142,16 @@
   @keyframes xolo-auction-wheel-spin {
     to { transform: rotate(360deg); }
   }
+  @keyframes xolo-trophy-lift {
+    0% { transform: translateY(3rem) scale(.75) rotate(-8deg); opacity: 0; }
+    65% { transform: translateY(-1.2rem) scale(1.12) rotate(5deg); opacity: 1; }
+    82% { transform: translateY(.35rem) scale(.98) rotate(-2deg); }
+    100% { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
+  }
+  @keyframes xolo-trophy-glow {
+    0%, 100% { box-shadow: 0 0 0 rgba(242,184,75,0); }
+    50% { box-shadow: 0 0 48px rgba(242,184,75,.35); }
+  }
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
   }
@@ -3027,8 +3037,12 @@ function LiveMatchTicker({ liveMatch }) {
 }
 
 function LeagueView({ teams, fixtures, simulateMatchday, simulateFullSeason, viewAs, lastSimulatedKeys, liveMatch, competitionName = "Premier League" }) {
+  const [trophyCelebrationOpen, setTrophyCelebrationOpen] = useState(false);
   const standings = computeStandings(teams, fixtures);
   const byId = Object.fromEntries(teams.map(t => [t.id, t]));
+  const champion = standings[0] || null;
+  const championTeam = champion ? byId[champion.id] : null;
+  const isChampion = !!championTeam && !championTeam.isCpu && championTeam.managerId === viewAs;
   const myTeam = teams.find(team => team.managerId === viewAs && !team.isCpu);
   const nextUnplayed = fixtures.findIndex(md => md.some(f => isRealFixture(f) && !f.played));
   const hasUnplayed = nextUnplayed !== -1;
@@ -3085,6 +3099,23 @@ function LeagueView({ teams, fixtures, simulateMatchday, simulateFullSeason, vie
             />
           </div>
         </div>
+      )}
+      {seasonComplete && champion && (
+        <section className="card-soft p-6 flex flex-col sm:flex-row items-center justify-between gap-4" style={{ background: "var(--surface)", border: "1px solid var(--warning)" }} aria-label={`${competitionName} champion`}>
+          <div className="flex items-center gap-4">
+            <span className="text-4xl" aria-hidden="true">🏆</span>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--warning)" }}>{competitionName} champion</p>
+              <h2 className="display text-3xl font-bold leading-tight" style={{ color: "var(--text)" }}>{champion.name}</h2>
+              <p className="text-xs" style={{ color: "var(--text-secondary)" }}>{champion.Points} points · {champion.Won} wins</p>
+            </div>
+          </div>
+          {isChampion && (
+            <button type="button" onClick={() => setTrophyCelebrationOpen(true)} className="btn-pill px-6 py-3 text-sm font-bold" style={{ background: "var(--primary)", color: "#0B0D0F" }}>
+              Lift the trophy
+            </button>
+          )}
+        </section>
       )}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-6">
       <div className="flex flex-col gap-6">
@@ -3211,6 +3242,20 @@ function LeagueView({ teams, fixtures, simulateMatchday, simulateFullSeason, vie
         </div>
       </div>
       </div>
+      {trophyCelebrationOpen && champion && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-5 bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="trophy-celebration-title">
+          <div className="card-soft relative w-full max-w-lg overflow-hidden p-8 text-center" style={{ background: "var(--surface)", border: "1px solid var(--warning)", animation: "xolo-trophy-glow 2.2s ease-in-out infinite" }}>
+            <div className="absolute inset-x-0 top-0 h-1" style={{ background: "linear-gradient(90deg, transparent, var(--warning), transparent)" }} />
+            <p className="text-xs font-bold uppercase tracking-[.25em]" style={{ color: "var(--warning)" }}>Champions</p>
+            <h2 id="trophy-celebration-title" className="display mt-2 text-3xl font-bold" style={{ color: "var(--text)" }}>{champion.name}</h2>
+            <div className="my-5 text-8xl" style={{ animation: "xolo-trophy-lift 1.15s cubic-bezier(.2,.8,.2,1) both" }} role="img" aria-label="Trophy being lifted">🏆</div>
+            <p className="text-sm font-semibold" style={{ color: "var(--text-secondary)" }}>The trophy is yours. What a season.</p>
+            <button type="button" autoFocus onClick={() => setTrophyCelebrationOpen(false)} className="btn-pill mt-6 px-6 py-2.5 text-sm font-semibold" style={{ background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)" }}>
+              Back to results
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
